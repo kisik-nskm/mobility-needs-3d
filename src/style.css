@@ -1,0 +1,215 @@
+:root {
+  --fg: #e8f1ff;
+  --dim: rgba(232, 241, 255, 0.55);
+  --line: rgba(160, 200, 255, 0.18);
+  --glass: rgba(8, 12, 22, 0.62);
+  --accent: #8fd3ff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #020308;
+  color: var(--fg);
+  font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  font-size: 14px;
+}
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#vignette {
+  position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+#top {
+  position: fixed; top: 20px; left: 24px; right: 24px;
+  display: flex; align-items: flex-end; gap: 28px; pointer-events: none;
+}
+#title h1 { margin: 2px 0 0; font-size: 22px; font-weight: 600; letter-spacing: 0.14em; white-space: nowrap; }
+.t-sub { font-size: 10.5px; letter-spacing: 0.24em; color: var(--accent); text-transform: uppercase; white-space: nowrap; }
+#periods { display: flex; gap: 2px; pointer-events: auto; }
+#tools { display: flex; gap: 8px; margin-left: auto; pointer-events: auto; }
+#tools button {
+  appearance: none; border: 1px solid var(--line); background: var(--glass); color: var(--dim);
+  padding: 8px 16px; font: inherit; font-size: 12px; letter-spacing: 0.2em; cursor: pointer; border-radius: 3px;
+  backdrop-filter: blur(10px); transition: all 0.25s;
+}
+#tools button:hover { color: var(--fg); }
+/* 北を上にするボタン */
+#north { display: flex; align-items: center; gap: 7px; padding-left: 12px; padding-right: 13px; font-weight: 600; }
+/* 方位の針。赤い側が北。src/main.js の updateCompass が回す */
+#north .n-arrow { position: relative; width: 6px; height: 18px; transform-origin: 50% 50%; }
+#north .n-arrow::before, #north .n-arrow::after { content: ''; position: absolute; left: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; }
+#north .n-arrow::before { top: 0; border-bottom: 9px solid #ff5d5d; filter: drop-shadow(0 0 4px rgba(255, 93, 93, 0.8)); }
+#north .n-arrow::after { top: 9px; border-top: 9px solid rgba(232, 241, 255, 0.4); }
+/* MOVIE MODE のトグルボタン。つまみが右にあるときが ON */
+#movie { display: flex; align-items: center; gap: 10px; }
+#movie .sw { position: relative; width: 38px; height: 20px; border-radius: 10px; background: rgba(255, 255, 255, 0.14); border: 1px solid var(--line); transition: all 0.25s; }
+#movie .sw i { position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--dim); transition: all 0.25s; }
+#tools #movie.on { color: var(--fg); background: var(--glass); border-color: var(--accent); box-shadow: none; }
+#movie.on .sw { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 14px rgba(143, 211, 255, 0.6); }
+#movie.on .sw i { left: 20px; background: #04101c; }
+#tools button.on { color: #04101c; background: var(--accent); border-color: var(--accent); box-shadow: 0 0 24px rgba(143, 211, 255, 0.55); }
+/* Movie mode の間は、一覧・凡例・操作の案内・登録画面を隠す */
+body.movie #list, body.movie #legend, body.movie #hint, body.movie #editor, body.movie #chooser { display: none; }
+#periods button {
+  appearance: none; border: 1px solid var(--line); background: var(--glass); color: var(--dim);
+  padding: 8px 22px; font: inherit; letter-spacing: 0.2em; cursor: pointer; white-space: nowrap;
+  backdrop-filter: blur(10px); transition: all 0.25s;
+}
+#periods button:first-child { border-radius: 3px 0 0 3px; }
+#periods button:last-child { border-radius: 0 3px 3px 0; }
+#periods button:hover { color: var(--fg); }
+#periods button.on {
+  color: #04101c; background: var(--accent); border-color: var(--accent);
+  box-shadow: 0 0 24px rgba(143, 211, 255, 0.55);
+}
+
+.panel {
+  position: fixed; background: var(--glass); border: 1px solid var(--line); border-radius: 4px;
+  backdrop-filter: blur(14px); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+#top { z-index: 2; }
+.panel h2 { margin: 0; padding: 12px 16px 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.28em; color: var(--accent); }
+
+#list { top: 96px; left: 24px; width: 280px; max-height: calc(100% - 220px); display: flex; flex-direction: column; }
+#list-items { list-style: none; margin: 0; padding: 0 0 8px; overflow-y: auto; }
+#list-items li {
+  display: grid; grid-template-columns: 10px 1fr; gap: 2px 10px; padding: 8px 16px; cursor: pointer;
+  border-left: 2px solid transparent;
+}
+#list-items li:hover { background: rgba(143, 211, 255, 0.07); }
+#list-items li.on { background: rgba(143, 211, 255, 0.13); border-left-color: var(--accent); }
+#list-items .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; box-shadow: 0 0 8px currentColor; background: currentColor; }
+#list-items .od { font-size: 13px; }
+#list-items .who { grid-column: 2; font-size: 11px; color: var(--dim); }
+#list-items .warn { grid-column: 2; font-size: 11px; color: #ffb27a; }
+#list-empty { margin: 0; padding: 4px 16px 14px; color: var(--dim); font-size: 12px; }
+
+#legend { left: 24px; bottom: 52px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; max-width: 520px; font-size: 12px; }
+#legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: currentColor; box-shadow: 0 0 8px currentColor; }
+#legend span.name { color: var(--fg); }
+
+/* 地点・範囲の名前。出発・到着のときに出て、消える */
+.place-label {
+  position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap; opacity: 0; z-index: 1;
+  padding-bottom: 6px; font-size: 13px; letter-spacing: 0.16em; color: #fff;
+  text-shadow: 0 0 10px #9fd0ff, 0 0 22px #5aa9ff, 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* 移動の解説。動いている点に付いて動く */
+#callout { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 3; --c: #8fd3ff; }
+.c-ring {
+  position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--c); box-shadow: 0 0 14px var(--c), inset 0 0 8px var(--c);
+  animation: c-ring 1.5s ease-out infinite;
+}
+.c-leader {
+  position: absolute; left: 0; top: 0; width: var(--len, 120px); height: 1px; transform-origin: 0 0;
+  background: linear-gradient(90deg, var(--c), #fff); box-shadow: 0 0 8px var(--c);
+  transform: rotate(var(--ang, -38deg));
+}
+/* 位置（left と top）は src/overlay.js が、画面の中に収まるように毎フレーム決める */
+.c-text {
+  position: absolute; left: 95px; top: -74px; width: max-content; max-width: 360px;
+  padding: 2px 0 2px 16px; border-left: 1px solid var(--c);
+  background: radial-gradient(ellipse at 30% 50%, rgba(0, 0, 0, 0.55), transparent 72%);
+}
+#callout.flip .c-text { padding: 2px 16px 2px 0; border-left: 0; border-right: 1px solid var(--c); text-align: right; }
+.c-l {
+  color: #fff; line-height: 1.55; overflow-wrap: anywhere;
+  text-shadow: 0 0 10px var(--c), 0 0 26px var(--c), 0 1px 5px rgba(0, 0, 0, 0.95);
+}
+.c-kicker { font-size: 11px; letter-spacing: 0.3em; color: var(--c); text-shadow: 0 0 12px var(--c), 0 1px 5px #000; }
+.c-who { font-size: 24px; font-weight: 600; letter-spacing: 0.08em; }
+.c-route { font-size: 14px; letter-spacing: 0.08em; margin-bottom: 6px; }
+.c-detail { font-size: 15px; }
+.c-scene { font-size: 12.5px; color: rgba(255, 255, 255, 0.78); }
+
+#callout.in .c-leader { animation: c-draw 0.45s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+#callout.in .c-text { animation: c-edge 0.4s 0.4s ease-out both; }
+#callout.in .c-l { animation: c-in 0.8s calc(0.45s + var(--i) * 0.13s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+#callout.out .c-l { animation: c-out 0.6s calc(var(--i) * 0.05s) ease-in both; }
+#callout.out .c-leader, #callout.out .c-ring, #callout.out .c-text { animation: c-fade 0.8s 0.1s ease-in both; }
+@keyframes c-ring { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes c-draw { from { width: 0; opacity: 0; } to { width: var(--len, 120px); opacity: 1; } }
+@keyframes c-edge { from { border-color: transparent; } }
+@keyframes c-in {
+  from { opacity: 0; filter: blur(12px); transform: translateX(-18px); clip-path: inset(-30px 100% -30px -30px); }
+  60% { opacity: 1; filter: blur(0); }
+  to { opacity: 1; filter: blur(0); transform: none; clip-path: inset(-30px -30px -30px -30px); }
+}
+@keyframes c-out {
+  from { opacity: 1; filter: blur(0); transform: none; }
+  to { opacity: 0; filter: blur(14px); transform: translateY(-10px); letter-spacing: 0.4em; }
+}
+@keyframes c-fade { to { opacity: 0; } }
+
+/* クリックした位置に複数の移動があるときに出る一覧 */
+#chooser { width: 320px; padding: 12px 14px; z-index: 4; }
+#chooser p { margin: 0 0 8px; font-size: 12px; color: var(--dim); }
+#chooser ul { list-style: none; margin: 0; padding: 0; }
+#chooser li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 3px; margin-top: 6px; cursor: pointer; }
+#chooser li:hover { background: rgba(143, 211, 255, 0.1); }
+#chooser .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: currentColor; }
+#chooser small { display: block; color: var(--dim); margin-left: 16px; }
+
+#message {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 560px;
+  padding: 18px 24px; background: var(--glass); border: 1px solid var(--line); border-radius: 4px; line-height: 1.8;
+}
+
+#credit {
+  position: fixed; left: 24px; right: 24px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 4px 18px;
+  font-size: 11px; color: var(--dim); pointer-events: none;
+}
+#credit a { color: inherit; pointer-events: auto; }
+#hint { margin-right: auto; }
+
+/* 登録画面。npm run dev のときだけ出る */
+#editor { right: 24px; top: 96px; width: 370px; max-height: calc(100% - 150px); overflow-y: auto; padding-bottom: 12px; }
+#editor h2 { position: sticky; top: 0; background: rgba(8, 12, 22, 0.95); z-index: 1; }
+#editor h2 small { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.04em; color: var(--dim); }
+#editor h2 button { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 20px; color: var(--dim); }
+#editor h3 { margin: 14px 16px 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 500; letter-spacing: 0.12em; }
+#editor .save { padding: 8px 16px 0; }
+#editor form { padding: 0 16px; display: grid; grid-template-columns: 92px 1fr; gap: 6px 8px; align-items: center; }
+#editor label { font-size: 11px; color: var(--dim); }
+#editor label.check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg); cursor: pointer; }
+#editor label.check input { width: auto; }
+#editor :disabled { opacity: 0.35; }
+#editor input, #editor select, #editor textarea {
+  width: 100%; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); color: var(--fg);
+  border-radius: 2px; padding: 5px 7px; font: inherit; font-size: 13px;
+}
+#editor select option { background: #0b1220; }
+#editor textarea { resize: vertical; min-height: 44px; }
+#editor button {
+  appearance: none; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); color: var(--fg);
+  padding: 5px 10px; font: inherit; font-size: 12px; border-radius: 2px; cursor: pointer;
+}
+#editor button:hover { border-color: var(--accent); }
+#editor button.on { background: var(--accent); color: #04101c; }
+#editor button.main { background: var(--accent); color: #04101c; border-color: var(--accent); }
+#editor .pick { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+#editor .pick span { font-size: 11px; color: var(--dim); }
+#editor .row { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+#editor .status { font-size: 11px; color: #ffb27a; min-height: 16px; padding: 4px 16px 0; }
+#editor ul { list-style: none; margin: 8px 0 0; padding: 0 16px; }
+#editor ul li { display: flex; gap: 6px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font-size: 12px; }
+#editor ul li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.picking #scene { cursor: crosshair; }
+
+@media (max-width: 800px) {
+  #top { flex-direction: column; align-items: flex-start; gap: 10px; left: 14px; }
+  #list { top: auto; bottom: 90px; left: 14px; width: 230px; max-height: 32%; }
+  #tools { margin-left: 0; }
+  .t-sub { white-space: normal; font-size: 9.5px; letter-spacing: 0.14em; }
+  #title h1 { font-size: 19px; letter-spacing: 0.1em; }
+  #periods button { padding: 8px 14px; letter-spacing: 0.12em; }
+  #top { right: 14px; }
+  .c-text { max-width: min(240px, calc(100vw - 40px)); }
+  #legend, #hint { display: none; }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>西鎌倉周辺移動ニーズマップ Mobility Needs Map Around West Kamakura</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="vignette"></div>
+
+    <header id="top">
+      <div id="title">
+        <span class="t-sub">Mobility Needs Map Around West Kamakura</span>
+        <h1>西鎌倉周辺移動ニーズマップ</h1>
+      </div>
+      <nav id="periods"></nav>
+      <div id="tools">
+        <button id="north" type="button" title="北を上にする"><span class="n-arrow"></span>N</button>
+        <button id="movie" type="button" role="switch" aria-checked="false"><span>MOVIE MODE</span><span class="sw"><i></i></span></button>
+      </div>
+    </header>
+
+    <aside id="list" class="panel">
+      <h2 id="list-title"></h2>
+      <ul id="list-items"></ul>
+      <p id="list-empty" hidden>登録された移動はありません</p>
+    </aside>
+
+    <div id="legend" class="panel" hidden></div>
+
+    <div id="place-labels"></div>
+    <div id="callout" hidden></div>
+    <div id="chooser" class="panel" hidden></div>
+
+    <div id="message" hidden></div>
+
+    <footer id="credit">
+      <span id="hint">左ドラッグ: 移動 ／ 右ドラッグ: 回転 ／ ホイール: 拡大・縮小 ／ 動いている点や線をクリック: 解説</span>
+      <span id="exag"></span>
+      <span>標高: 基盤地図情報 数値標高モデル（国土地理院）を加工して作成</span>
+      <span>道路: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

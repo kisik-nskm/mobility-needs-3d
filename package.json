@@ -1,0 +1,25 @@
+{
+  "name": "mobility-needs-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:offline": "node tools/build-offline.mjs",
+    "preview": "vite preview",
+    "view": "vite build && vite preview --port 5185 --strictPort",
+    "data:osm": "node tools/fetch-osm.mjs",
+    "data:roads": "node tools/build-roads.mjs",
+    "data:dem": "node tools/build-dem.mjs",
+    "dev:test": "node tools/test/make-test-public.mjs && node tools/test/dev-test.mjs",
+    "test": "node --test \"tools/test/*.test.mjs\""
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "adm-zip": "^0.5.16",
+    "vite": "^6.0.0"
+  }
+}

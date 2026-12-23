@@ -1,0 +1,8 @@
+node_modules/
+dist/
+source/dem/
+source/osm/roads-raw.json
+.test-public/
+offline/
+.claude/settings.local.json
+.claude/worktrees/

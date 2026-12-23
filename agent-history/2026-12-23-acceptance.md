@@ -1,0 +1,35 @@
+# 2026-12-23 受け入れ
+
+Issue「Area3D の受け入れと GitHub Pages での公開」の作業記録。
+
+## 利用者が決めたこと
+
+- 写し元のリポジトリ（Private）はそのまま残し、写しをこのリポジトリに入れて GitHub Pages で公開する。
+- fork にせず、コピーする。以後は別々に管理し、明示の作業をしない限り互いの変更を入れない。
+- リポジトリ名は `mobility-needs-3d`。
+- 同じリポジトリを、複数の Claude のアカウントから作業する。
+- `README.md` を作る。
+
+## 入れたもの
+
+写し元のコミット `7a70333` の 34 ファイル。写した直後に、34 ファイルすべての git のハッシュが写し元と一致した。履歴は引き継いでいない。
+
+## 写し元から変えたものと理由
+
+- `vite.config.js`：`base: './'` を加えた。公開ページは `/mobility-needs-3d/` の下で開くので、`/assets/` から読み込む形ではプログラムが見つからない。
+- `wrangler.jsonc` と依存関係の `wrangler` を外した：写し元の公開先の設定で、ここでは使わない。残した依存関係の版は変えていない。
+- 写し元の作業記録 3 ファイルを外した：写し元の公開先とリポジトリの運用の記録のため。
+- `package.json`、`package-lock.json` の `name` を `mobility-needs-3d` にした。
+- `.gitignore`：`.wrangler/` を外し、`.claude/settings.local.json` と `.claude/worktrees/` を加えた。
+- `.github/workflows/pages.yml`、`README.md`、`CLAUDE.md` を加え、`AGENT_HISTORY.md` を書き直した。
+
+## push の前に確かめたこと（この PC）
+
+- テスト 7 件成功。`npm run build` と `npm run build:offline` が成功。
+- ビルドしたファイルを `http://127.0.0.1:5187/mobility-needs-3d/` で開き、地形、道路、動く点、出典が出たこと。`MOVIE MODE` を OFF にし、「日中」に切り替えると「日中の移動 64」になり、一覧から選んだ移動の解説が出たこと。
+- `dist/data/` の 4 ファイルの SHA-256 が、写し元の `public/data/` と一致したこと。`dist/` のプログラムに登録画面の文字列「地点・範囲を追加」が無いこと。
+- `npm run dev` で「登録」ボタンと登録画面が出たこと。今の登録内容を保存の処理へ送り、`public/data/trips.json` が同じ中身で書かれたこと。
+
+## 分かっていること
+
+- `npm audit` が `adm-zip` 0.5.18 に high を 1 件出す。`adm-zip` は、手元で標高のデータの zip を読む `tools/build-dem.mjs` で使い、公開するファイルには入らない。写し元と同じ版のままにしている。
